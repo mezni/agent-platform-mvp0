@@ -1,0 +1,41 @@
+apiVersion: platform.example.com/v1
+kind: ClientEnvironment
+
+metadata:
+  name: insurance-demo
+  displayName: Insurance Demo
+  description: Simulated insurance company environment for Agent Platform.
+  version: 0.1.0
+
+spec:
+  tenant:
+    id: insurance-demo
+    isolation: logical
+
+  industry: insurance
+
+  teams:
+    - app
+    - bi
+
+  systems:
+    - id: identity
+      type: identity-provider
+      status: planned
+
+    - id: github
+      type: source-control
+      status: planned
+
+    - id: postgresql
+      type: relational-database
+      status: available
+
+    - id: documentation
+      type: knowledge-source
+      status: planned
+
+  environment:
+    profile: local
+    dataClassification: synthetic
+    productionAccess: false
