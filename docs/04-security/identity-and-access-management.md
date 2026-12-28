@@ -1,35 +1,70 @@
----
-title: Identity And Access Management
-document_id: 04-003
-version: 1.0.0
-status: Draft
-owner: Platform Team
-created: 2026-12-28
-last_updated: 2026-12-28
----
+# Identity and Access Management
 
-# Identity And Access Management
+| Field | Value |
+|---|---|
+| Document ID | AP-SEC-002 |
+| Version | 1.0.0 |
+| Status | Draft |
+| Owner | Security / Platform |
+| Last updated | 2026-12-28 |
 
-## 1. Purpose
+## 1. Identity architecture
 
-Define the authoritative specification for identity and access management.
+Use an external OpenID Connect identity provider for human authentication. Entra ID is the target enterprise provider. MVP 0 uses a local OIDC-compatible adapter that implements the same claims and trust contract; it is not a custom production identity system.
 
-## 2. Scope
+The platform validates tokens and maps the external subject to a platform user. It then resolves tenant, team, role, and resource scope from platform-managed membership data.
 
-Describe what this document covers and what is explicitly out of scope.
+## 2. Human and workload identities
 
-## 3. Requirements and design
+- **Human identity:** represents the person initiating or approving an operation.
+- **Workload identity:** represents API, worker, runtime, connector, or other service.
+- **External integration identity:** represents a narrowly scoped identity used to access GitHub or another provider.
 
-Document requirements, responsibilities, interfaces, constraints and relevant decisions.
+Do not reuse a human token as a broad service credential. Do not expose privileged user tokens to an agent process.
 
-## 4. Security and operational considerations
+## 3. Authentication requirements
 
-Document relevant authorization, privacy, reliability, observability and operational controls.
+- Validate issuer, audience, signature, expiry, not-before, and relevant nonce/state for interactive flows.
+- Use secure browser session handling and CSRF protection where cookies are used.
+- Support token rotation and revocation strategy.
+- Reject missing, malformed, expired, or invalid credentials.
+- Return `401 Unauthorized` for unauthenticated requests.
+- Avoid logging bearer tokens or identity assertions.
 
-## 5. Acceptance criteria
+## 4. Authorization model
 
-List measurable conditions that can be verified through review or automated tests.
+Authorization is evaluated using:
+- principal identity;
+- tenant membership;
+- team membership;
+- resource ownership and audience;
+- role and delegated permissions;
+- requested action;
+- policy and risk classification.
 
-## 6. Related documents
+Roles are not sufficient on their own: resource scope and policy must also be evaluated. The platform must apply authorization to API operations, MCP tools, agent invocation, execution access, trace streaming, artifact access, approvals, and publication.
 
-- [Documentation index](../README.md)
+## 5. Team context
+
+The server resolves active tenant/team context from trusted membership and resource relationships. Client-supplied identifiers cannot elevate scope. Every operation must validate that the principal is permitted to act in the resolved context.
+
+## 6. Service authentication
+
+Use workload identity or mutually authenticated service communication where supported. Local development may use generated, non-production credentials stored outside source control. Production secrets belong in a managed secret store such as Azure Key Vault.
+
+## 7. Delegated provider access
+
+Provider access must be scoped to approved repositories/resources and operations. The platform resolves credentials server-side. GitHub App installation permissions and GitHub Copilot SDK authentication are separate concerns and must be validated independently.
+
+Do not assume a generic GitHub App installation token authenticates the Copilot SDK. Before pilot deployment, validate supported SDK authentication modes, organization policy, user consent, licensing, and billing.
+
+## 8. Authorization outcomes
+
+- `401`: missing or invalid authentication.
+- `403`: authenticated principal lacks required authorization or policy permission.
+- `404`: may be used to avoid disclosing existence of out-of-scope resources, consistently with API policy.
+- `409`: state conflict such as stale approval digest or invalid transition.
+
+## 9. Audit
+
+Record principal, tenant/team, action, target resource, decision, policy version, correlation/execution ID, timestamp, and relevant reason code. Avoid storing secrets or unnecessary personal data.
