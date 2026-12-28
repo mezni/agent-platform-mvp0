@@ -41,6 +41,17 @@ spec:
       repository: insurance-contracts
       description: Simulated insurance contract management application.
 
+    - id: insurance-bi-database
+      type: analytical-database
+      status: available
+      database: insurance
+      schema: bi
+
+    - id: insurance-bi
+      type: bi-repository
+      status: available
+      repository: insurance-bi
+
   environment:
     profile: local
     dataClassification: synthetic
