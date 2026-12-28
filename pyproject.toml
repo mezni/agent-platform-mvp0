@@ -12,3 +12,8 @@ dev = [
     "pytest>=9.2.0",
     "pyyaml>=6.0.5",
 ]
+
+[tool.uv.workspace]
+members = [
+    "environments/clients/insurance-demo/repositories/insurance-contracts",
+]

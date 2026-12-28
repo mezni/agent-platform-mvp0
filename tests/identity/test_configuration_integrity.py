@@ -1,14 +1,12 @@
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import pytest
 import yaml
-
 from agent_platform.identity.local_provider import (
     IdentityConfigurationError,
     LocalIdentityProvider,
 )
-
 
 SOURCE_DIR = (
     Path(__file__).resolve().parents[2]

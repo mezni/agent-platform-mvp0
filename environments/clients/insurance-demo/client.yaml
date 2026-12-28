@@ -35,6 +35,12 @@ spec:
       type: knowledge-source
       status: planned
 
+    - id: insurance-contracts
+      type: application
+      status: available
+      repository: insurance-contracts
+      description: Simulated insurance contract management application.
+
   environment:
     profile: local
     dataClassification: synthetic

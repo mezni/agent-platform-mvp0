@@ -1,13 +1,11 @@
 from pathlib import Path
 
 import pytest
-
 from agent_platform.identity.local_provider import (
     DisabledIdentityError,
     LocalIdentityProvider,
     UnknownIdentityError,
 )
-
 
 IDENTITY_DIR = (
     Path(__file__).resolve().parents[2]

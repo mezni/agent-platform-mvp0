@@ -3,7 +3,6 @@ from pathlib import Path
 from agent_platform.identity.local_provider import LocalIdentityProvider
 from agent_platform.identity.service import IdentityService
 
-
 ROOT_DIR = Path(__file__).resolve().parents[2]
 IDENTITY_DIR = ROOT_DIR / "environments" / "clients" / "insurance-demo" / "identity"
 

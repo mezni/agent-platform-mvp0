@@ -1,7 +1,6 @@
 from unittest.mock import Mock
 
 import pytest
-
 from agent_platform.identity.models import IdentityContext
 from agent_platform.identity.service import IdentityService
 

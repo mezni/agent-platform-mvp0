@@ -2,7 +2,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from agent_platform.identity.models import (
     IdentityContext,
     IdentityRole,
