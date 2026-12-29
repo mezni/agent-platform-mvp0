@@ -5,11 +5,26 @@ set -euo pipefail
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 CLIENT_DIR="$ROOT_DIR/environments/clients/insurance-demo"
 CONFIG="$CLIENT_DIR/integrations.yaml"
+ENV_FILE="$ROOT_DIR/.env"
+CONTAINER="insurance-demo-postgres"
 
 if [[ ! -f "$CONFIG" ]]; then
   echo "ERROR: Missing integrations.yaml" >&2
   exit 1
 fi
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "ERROR: Missing root .env file" >&2
+  exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+: "${POSTGRES_USER:?POSTGRES_USER must be configured in .env}"
+: "${POSTGRES_DB:?POSTGRES_DB must be configured in .env}"
 
 echo "Checking local Git repositories..."
 
@@ -71,14 +86,14 @@ done
 
 echo "Checking PostgreSQL..."
 
-docker exec insurance-demo-postgres \
-  pg_isready -U "${POSTGRES_USER:-insurance_app}" \
-  -d "${POSTGRES_DB:-insurance}" >/dev/null
+docker exec "$CONTAINER" \
+  pg_isready -U "$POSTGRES_USER" \
+  -d "$POSTGRES_DB" >/dev/null
 
-docker exec insurance-demo-postgres \
+docker exec "$CONTAINER" \
   psql -v ON_ERROR_STOP=1 \
-  -U "${POSTGRES_USER:-insurance_app}" \
-  -d "${POSTGRES_DB:-insurance}" \
+  -U "$POSTGRES_USER" \
+  -d "$POSTGRES_DB" \
   -c "SELECT 1 FROM bi.v_business_kpis LIMIT 1;" >/dev/null
 
 echo "OK: PostgreSQL and BI view"
