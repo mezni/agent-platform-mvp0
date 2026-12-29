@@ -30,6 +30,7 @@ def test_required_integrations_are_registered():
         "github-insurance-bi",
         "insurance-postgresql",
         "insurance-documentation",
+        "insurance-bi-documentation",
     }
 
 

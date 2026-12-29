@@ -82,3 +82,20 @@ integrations:
       - "insurance-domain.md"
       - "development-standards.md"
 
+  - id: insurance-bi-documentation
+    type: knowledge-source
+    provider: filesystem
+    status: enabled
+    team_id: bi
+    source:
+      path: repositories/insurance-bi
+      format: markdown
+    permissions:
+      read: true
+      write: false
+    allowed_resources:
+      - "README.md"
+      - "data-dictionary.md"
+      - "data-model.md"
+      - "business-metrics.md"
+
