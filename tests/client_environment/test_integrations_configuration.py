@@ -100,3 +100,19 @@ def test_all_integrations_have_allowlists():
         assert integration["status"] == "enabled"
         assert integration["team_id"] in {"app", "bi"}
         assert integration["allowed_resources"]
+
+
+def test_bi_repository_documentation_exists():
+    repository = CLIENT_DIR / "repositories" / "insurance-bi"
+
+    required_documents = [
+        "README.md",
+        "data-dictionary.md",
+        "data-model.md",
+        "business-metrics.md",
+    ]
+
+    for document in required_documents:
+        path = repository / document
+        assert path.is_file(), f"Missing BI document: {document}"
+        assert path.stat().st_size > 0, f"Empty BI document: {document}"

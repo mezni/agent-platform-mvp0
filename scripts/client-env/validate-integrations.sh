@@ -51,6 +51,24 @@ do
   echo "OK: $document"
 done
 
+echo "Checking BI repository documentation..."
+
+BI_REPOSITORY="$CLIENT_DIR/repositories/insurance-bi"
+
+for document in \
+  README.md \
+  data-dictionary.md \
+  data-model.md \
+  business-metrics.md
+do
+  test -s "$BI_REPOSITORY/$document" || {
+    echo "ERROR: Missing or empty BI document: $document" >&2
+    exit 1
+  }
+
+  echo "OK: $document"
+done
+
 echo "Checking PostgreSQL..."
 
 docker exec insurance-demo-postgres \
